@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>{{ action }} note</h3>
+<form id="noteForm" method="post">
+  <div class="mb-2">
+    <input class="form-control" name="title" placeholder="Title"
+           value="{{ note.title if note else '' }}">
+  </div>
+
+  <div class="mb-2">
+    <label>Font size</label>
+    <select name="font_size" class="form-select w-auto">
+      {% for s in [12,14,16,18,20,22,24,28] %}
+        <option value="{{ s }}" {% if note and note.font_size==s %}selected{% endif %}>{{ s }} px</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Editor area -->
+  <div class="mb-2">
+    <div id="editor" style="height:250px; border:1px solid #ccc; padding:6px;">
+      {% if note %}
+        {{ note.content|safe }}
+      {% else %}
+        <p><em>Start writing your note here...</em></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- hidden field for Quill content -->
+  <input type="hidden" name="content" id="content">
+
+  <button class="btn btn-primary">{{ action }}</button>
+  <a class="btn btn-secondary" href="{{ url_for('notes') }}">Cancel</a>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var quill = new Quill('#editor', { theme: 'snow', placeholder: 'Start writing here...' });
+
+    {% if note %}
+      var initial = {{ note.content|tojson|safe }};
+      quill.root.innerHTML = initial;
+    {% endif %}
+
+    document.getElementById('noteForm').addEventListener('submit', function () {
+      document.getElementById('content').value = quill.root.innerHTML;
+    });
+  });
+</script>
+{% endblock %}
